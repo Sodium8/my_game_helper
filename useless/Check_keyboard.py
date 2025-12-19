@@ -8,7 +8,7 @@ BG_COLOR = "black"
 
 pygame.init()
 pygame.display.set_caption('Keyboard')
-images_path = "sprite/"
+images_path = "../sprite/"
 pictures = {"computer": [pygame.image.load(images_path + "computer/computer.png"),
                          pygame.image.load(images_path + "computer/computer1.png"),
                          pygame.image.load(images_path + "computer/computer2.png"),
