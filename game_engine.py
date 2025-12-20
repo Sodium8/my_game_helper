@@ -1,5 +1,5 @@
 import pygame
-from MainGame import keyboradPlus
+from useless import keyboradPlus
 from pygame.locals import *
 import sys
 import time

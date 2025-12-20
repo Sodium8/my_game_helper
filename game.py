@@ -52,9 +52,9 @@ game = game_engine.Game(800, 800, 60, "Test", textures=pictures, animations=anim
                         background_color="white")
 game.add_object("collectables", 400, 400, ["diamond"], can_trigger=True,
                 trigger_rect_haborits=(395, 395, 110, 110))
-game.add_object("computer", 1, 1, ["computer1", "computer2", "computer3", "computer4"],
+game.add_object("computer", 1, 1, ["computer1", "computer2", "pixel", "computer4"],
                 using_animations=["computer_walking_animation"])
-game.add_button("test_b", 100, 0, ["pixel", "pixel"], on_click_button,
+game.add_button("test_b", 100, 0, ["pixel"], on_click_button,
                 on_hover, on_unhover)
 game.scale_button("test_b", (100, 50))
 game.game_objects["computer"].data["speed"] = 5
