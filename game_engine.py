@@ -2,9 +2,8 @@ import pygame
 from useless import keyboradPlus
 from pygame.locals import *
 import sys
-import time
 from typing import Dict, Optional, List, Tuple, Callable
-
+KK = {K_w: keyboradPlus.TextSpace}
 Sod_icon = pygame.image.load("sprite/items/diamond.png")
 
 
@@ -199,7 +198,6 @@ class Game:
             print(f"Deleted {name} button.")
 
     def scale_object(self, name: str, size: Tuple[int, int]):
-        obj = None
         if name in self.game_objects:
             obj = self.game_objects[name]
         else:
@@ -209,8 +207,7 @@ class Game:
             obj.sprites[i] = pygame.transform.scale(obj.sprites[i], size)
         obj.rect.size = size
 
-    def scale_button(self, name: str, size: Tuple[int, int], scale_rect = True):
-        obj = None
+    def scale_button(self, name: str, size: Tuple[int, int], scale_rect=True):
         if name in self.buttons:
             obj = self.buttons[name]
         else:
@@ -238,7 +235,8 @@ class Game:
             return self.game_objects[obj].rect.colliderect(self.game_objects[obj2].Trigger_rect) and self.game_objects[
                 obj2].can_trigger
 
-    def bind_script(self, name: str, script: Callable[[Game_object, pygame.key.ScancodeWrapper, Tuple[int, int]], None]):
+    def bind_script(self, name: str,
+                    script: Callable[[Game_object, pygame.key.ScancodeWrapper, Tuple[int, int]], None]):
         if name in self.game_objects:
             self.game_objects[name].set_function(script)
         else:

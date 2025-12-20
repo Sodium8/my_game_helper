@@ -1,5 +1,5 @@
 import pygame
-block_size = (50, 50)
+block_size = (25, 25)
 images_path = "sprite/"
 
 blck = pygame.Surface(block_size, pygame.SRCALPHA)
