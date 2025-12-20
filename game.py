@@ -25,32 +25,29 @@ def get_first_free(name: str, in_dict: game_engine.Dict[str, game_engine.Game_ob
 
 def computer_func(c: game_engine.Game_object, pressed: game_engine.pygame.key.ScancodeWrapper,
                   mouse: game_engine.Tuple[int, int]):
-    if pressed[game_engine.K_w]:
-        c.rect.y -= c.data["speed"]
-        if c.related_game.collided_with("computer"):
-            c.rect.y += c.data["speed"]
-    if pressed[game_engine.K_a]:
-        c.rect.x -= c.data["speed"]
-        if c.related_game.collided_with("computer"):
-            c.rect.x += c.data["speed"]
-    if pressed[game_engine.K_s]:
-        c.rect.y += c.data["speed"]
-        if c.related_game.collided_with("computer"):
-            c.rect.y -= c.data["speed"]
-    if pressed[game_engine.K_d]:
-        c.rect.x += c.data["speed"]
-        if c.related_game.collided_with("computer"):
-            c.rect.x -= c.data["speed"]
-    if ((pressed[game_engine.K_d] or pressed[game_engine.K_s] or pressed[game_engine.K_a] or pressed[game_engine.K_w])
+    w, a, s, d = pressed[game_engine.K_w], pressed[game_engine.K_a], pressed[game_engine.K_s], pressed[game_engine.K_d]
+    if w:
+        c.velocity[1] = -c.data["speed"]
+    if a:
+        c.velocity[0] = -c.data["speed"]
+    if s:
+        c.velocity[1] = c.data["speed"]
+    if d:
+        c.velocity[0] = c.data["speed"]
+    if ((d or s or a or w)
             and c.curr_animating == -1):
         c.play_animation(True, 0)
-    if not (pressed[game_engine.K_d] or pressed[game_engine.K_s] or pressed[game_engine.K_a] or pressed[game_engine.K_w]):
+    if not (a or s or d or w):
         c.stop_animation()
+    if not (a or d):
+        c.velocity[0] = 0
+    if not (w or s):
+        c.velocity[1] = 0
     if c.related_game.triggered_with("computer", "collectables"):
         c.related_game.delete_game_object("collectables")
 
 def on_click_button(c: game_engine.Game_object):
-    game.delete_button("test_b")
+    game.end()
 
 def on_hover(c: game_engine.Game_object):
     cen = c.rect.center
@@ -91,3 +88,16 @@ game.scale_object("collectables", (100, 100))
 game.scale_object("computer", (50, 50))
 game.bind_script("computer", computer_func)
 game.start()
+
+game2 = game_engine.Game(800, 800, 60, "Test", textures=pictures, animations=animations,
+                        background_color="white")
+game2.debug_mode = True
+game2.add_object("computer", 50, 50, ["computer1", "computer2", "computer3", "computer4"],
+                using_animations=["computer_walking_animation"])
+game2.add_button("test_b", 100, 0, ["pixel"], on_click_button,
+                on_hover, on_unhover)
+game2.scale_button("test_b", (100, 50))
+game2.game_objects["computer"].data["speed"] = 5
+game2.scale_object("computer", (50, 50))
+game2.bind_script("computer", computer_func)
+game2.start()

@@ -17,13 +17,14 @@ def def_click_unhover(c):
 
 
 class Game_object(pygame.sprite.Sprite):
-    def __init__(self, game, sprites,
-                 x, y, can_collide=True, GO_animations=None, can_trigger=False, trigger_rect_hab=None):
+    def __init__(self, game, name: str, sprites: List[pygame.Surface],
+                 x: int, y: int, can_collide=True, GO_animations=None, can_trigger=False, trigger_rect_hab=None):
         pygame.sprite.Sprite.__init__(self)
         if trigger_rect_hab is None:
             trigger_rect_hab = [0, 0, 0, 0]
         self.related_game: Game = game
         self.sprites = sprites
+        self.name = name
         self.image = sprites[0]
         self.rect: pygame.rect.Rect = self.image.get_rect()
         self.can_trigger = can_trigger
@@ -31,6 +32,7 @@ class Game_object(pygame.sprite.Sprite):
                                         trigger_rect_hab[3])
         self.rect.x = x
         self.rect.y = y
+        self.velocity = [0, 0]
         self.curr_animating = -1
         self.animation_data = {
             "last_ticks": 0,
@@ -52,7 +54,34 @@ class Game_object(pygame.sprite.Sprite):
     def stop_animation(self):
         self.curr_animating = -1
 
+    def velocity_calculating(self):
+        if self.velocity[0] > 0:
+            for i in range(self.velocity[0]):
+                self.rect.x += 1
+                if self.related_game.collided_with(self.name):
+                    self.rect.x -= 1
+                    break
+        elif self.velocity[0] < 0:
+            for i in range(-self.velocity[0]):
+                self.rect.x -= 1
+                if self.related_game.collided_with(self.name):
+                    self.rect.x += 1
+                    break
+        if self.velocity[1] > 0:
+            for i in range(self.velocity[1]):
+                self.rect.y += 1
+                if self.related_game.collided_with(self.name):
+                    self.rect.y -= 1
+                    break
+        elif self.velocity[1] < 0:
+            for i in range(-self.velocity[1]):
+                self.rect.y -= 1
+                if self.related_game.collided_with(self.name):
+                    self.rect.y += 1
+                    break
+
     def every_tick(self):
+        self.velocity_calculating()
         if self.curr_animating != -1:
             playing_anim = self.animations[self.curr_animating]
             self.animation_data["last_ticks"] += 1
@@ -73,7 +102,7 @@ class Game_object(pygame.sprite.Sprite):
 
 
 class Buttons(Game_object):
-    def __init__(self, game, sprites: Tuple[pygame.Surface, pygame.Surface] | List[pygame.Surface],
+    def __init__(self, game, name, sprites: Tuple[pygame.Surface, pygame.Surface] | List[pygame.Surface],
                  x: int, y: int, on_click: Callable[[Game_object], None],
                  on_hover: Callable[[Game_object], None] = def_click_hover,
                  on_unhover: Callable[[Game_object], None] = def_click_unhover):
@@ -81,7 +110,7 @@ class Buttons(Game_object):
         self.on_hover = on_hover
         self.on_unhover = on_unhover
         self.on_click = on_click
-        super().__init__(game, sprites, x, y, False, None, False)
+        super().__init__(game, name, sprites, x, y, False, None, False)
 
 
 class Game:
@@ -102,6 +131,7 @@ class Game:
         self.textures = textures
         self.animations = animations
         self.fps = fps
+        self.running = True
         self.clock = pygame.time.Clock()
         self.buttons: Dict[str, Buttons] = {}
         self.game_objects: Dict[str, Game_object] = {}
@@ -117,7 +147,7 @@ class Game:
                 print(f"Texture {i} does not exist")
                 sys.exit()
 
-        obj = Buttons(self, sprites, x, y, on_click, on_hover, on_unhover)
+        obj = Buttons(self, name, sprites, x, y, on_click, on_hover, on_unhover)
         dictt = {name: obj}
         self.buttons.update(dictt)
         if self.debug_mode:
@@ -143,7 +173,7 @@ class Game:
                 print(f"Animation {i} does not exist")
                 sys.exit()
 
-        obj = Game_object(self, sprites, x, y, can_collide, anims, can_trigger, trigger_rect_haborits)
+        obj = Game_object(self, name, sprites, x, y, can_collide, anims, can_trigger, trigger_rect_haborits)
         dictt = {name: obj}
         self.game_objects.update(dictt)
         if self.debug_mode:
@@ -241,7 +271,7 @@ class Game:
             self.screen.blit(self.buttons[i].image, self.buttons[i].rect)
 
     def start(self):
-        while True:
+        while self.running:
             self.clock.tick(self.fps)
             for e in pygame.event.get():
                 if e.type == pygame.QUIT:
@@ -253,3 +283,5 @@ class Game:
             self.update()
             self.render()
             pygame.display.update()
+    def end(self):
+        self.running = False
