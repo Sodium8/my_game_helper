@@ -103,7 +103,7 @@ class Game_object(pygame.sprite.Sprite):
 
 class Buttons(Game_object):
     def __init__(self, game, name, sprites: Tuple[pygame.Surface, pygame.Surface] | List[pygame.Surface],
-                 x: int, y: int, on_click: Callable[[Game_object], None],
+                 x: int, y: int, on_click: Callable[[Game_object, int], None],
                  on_hover: Callable[[Game_object], None] = def_click_hover,
                  on_unhover: Callable[[Game_object], None] = def_click_unhover):
         self.focus = False
@@ -136,7 +136,8 @@ class Game:
         self.buttons: Dict[str, Buttons] = {}
         self.game_objects: Dict[str, Game_object] = {}
 
-    def add_button(self, name: str, x: int, y: int, using_images: List[str], on_click: Callable[[Game_object], None],
+    def add_button(self, name: str, x: int, y: int, using_images: List[str],
+                   on_click: Callable[[Game_object, int], None],
                    on_hover: Callable[[Game_object], None] = def_click_hover,
                    on_unhover: Callable[[Game_object], None] = def_click_unhover):
         sprites = []
@@ -279,9 +280,10 @@ class Game:
                 if e.type == pygame.MOUSEBUTTONDOWN:
                     for i in self.buttons:
                         if self.buttons[i].focus:
-                            self.buttons[i].on_click(self.buttons[i])
+                            self.buttons[i].on_click(self.buttons[i], e.button)
             self.update()
             self.render()
             pygame.display.update()
+
     def end(self):
         self.running = False
