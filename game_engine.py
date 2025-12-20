@@ -66,7 +66,7 @@ class Game_object(pygame.sprite.Sprite):
         else:
             self.image = self.sprites[0]
         if self.tick_function is not None:
-            self.tick_function(self, pygame.key.get_pressed())
+            self.tick_function(self, pygame.key.get_pressed(), pygame.mouse.get_pos())
 
     def set_function(self, func):
         self.tick_function = func
@@ -187,10 +187,7 @@ class Game:
             sys.exit()
         for i in range(len(obj.sprites)):
             obj.sprites[i] = pygame.transform.scale(obj.sprites[i], size)
-        if obj.focus:
-            obj.image = obj.sprites[1]
-        else:
-            obj.image = obj.sprites[0]
+        obj.image = obj.sprites[0]
         if scale_rect:
             obj.rect.size = size
 
@@ -210,7 +207,7 @@ class Game:
             return self.game_objects[obj].rect.colliderect(self.game_objects[obj2].Trigger_rect) and self.game_objects[
                 obj2].can_trigger
 
-    def bind_script(self, name: str, script: Callable[[Game_object, pygame.key.ScancodeWrapper], None]):
+    def bind_script(self, name: str, script: Callable[[Game_object, pygame.key.ScancodeWrapper, Tuple[int, int]], None]):
         if name in self.game_objects:
             self.game_objects[name].set_function(script)
         else:

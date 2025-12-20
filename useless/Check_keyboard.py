@@ -1,5 +1,5 @@
 import pygame
-from MainGame import keyboradPlus
+from useless import keyboradPlus
 import time
 
 WIDTH, HEIGHT = 800, 800
